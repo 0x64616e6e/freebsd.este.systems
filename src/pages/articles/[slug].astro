@@ -32,11 +32,11 @@ const fmt = (d: Date) =>
           </nav>
           <div class="article-hero-grid">
             <div>
-              {entry.data.kicker && <div class="article-kicker"><span>Deep dive</span> {entry.data.kicker}</div>}
+              {entry.data.kicker && <div class="article-kicker"><span>{entry.data.label}</span> {entry.data.kicker}</div>}
               <h1>{entry.data.title}</h1>
               <p class="article-description">{entry.data.standfirst ?? entry.data.description}</p>
               <div class="article-meta">
-                <span>{entry.data.author}</span><i></i><span>{entry.data.readingTime}</span><i></i>
+                <span>{entry.data.author}</span><i></i>{entry.data.level && <><span>{entry.data.level}</span><i></i></>}<span>{entry.data.readingTime}</span><i></i>
                 <time datetime={entry.data.published.toISOString()}>{fmt(entry.data.published)}</time>
               </div>
             </div>
@@ -67,3 +67,24 @@ const fmt = (d: Date) =>
   </main>
   <SiteFooter />
 </BaseLayout>
+
+<script>
+  document.querySelectorAll('.article-body pre').forEach((pre) => {
+    const button = document.createElement('button');
+    button.className = 'copy-code';
+    button.type = 'button';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', 'Copy code to clipboard');
+    pre.appendChild(button);
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      window.setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    });
+  });
+</script>

@@ -7,6 +7,8 @@ const articles = defineCollection({
     title: z.string(),
     description: z.string(),
     standfirst: z.string().optional(),
+    label: z.string().default('Article'),
+    level: z.enum(['Beginner', 'Intermediate', 'Advanced']).optional(),
     kicker: z.string().optional(),
     number: z.string(),
     published: z.coerce.date(),
