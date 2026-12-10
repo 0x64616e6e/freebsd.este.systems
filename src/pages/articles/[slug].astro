@@ -1,0 +1,69 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import '../../styles/article.css';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc =
+  entry.data.toc ??
+  headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text }));
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title={`${entry.data.title} — freebsd.este.systems`} description={entry.data.description} type="article">
+  <SiteHeader />
+  <main id="main-content">
+    <article>
+      <header class="article-hero" id="top">
+        <div class="shell">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a><span aria-hidden="true">/</span>
+            <a href="/#articles">Articles</a><span aria-hidden="true">/</span>
+            <span>Article {entry.data.number}</span>
+          </nav>
+          <div class="article-hero-grid">
+            <div>
+              {entry.data.kicker && <div class="article-kicker"><span>Deep dive</span> {entry.data.kicker}</div>}
+              <h1>{entry.data.title}</h1>
+              <p class="article-description">{entry.data.standfirst ?? entry.data.description}</p>
+              <div class="article-meta">
+                <span>{entry.data.author}</span><i></i><span>{entry.data.readingTime}</span><i></i>
+                <time datetime={entry.data.published.toISOString()}>{fmt(entry.data.published)}</time>
+              </div>
+            </div>
+            <div class="article-big-number" aria-hidden="true">/{entry.data.number}</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="shell article-layout">
+        <aside class="article-toc" aria-label="On this page">
+          <p>In this article</p>
+          <ol>
+            {toc.map((item) => <li><a href={`#${item.id}`}>{item.label}</a></li>)}
+          </ol>
+        </aside>
+
+        <div class="article-body fg">
+          <Content />
+          <footer class="article-complete">
+            <span>END OF ARTICLE</span>
+            <h2>Thanks for reading.</h2>
+            <p>Updated {fmt(entry.data.updated)}. Corrections and questions are welcome.</p>
+            <a href="/#articles">← Back to all articles</a>
+          </footer>
+        </div>
+      </div>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

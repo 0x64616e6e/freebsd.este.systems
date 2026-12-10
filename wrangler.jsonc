@@ -1,0 +1,13 @@
+// Cloudflare Worker serving the static Astro build (dist/) as assets.
+// Workers Builds (GitHub): build command "pnpm run build",
+// deploy command "npx wrangler deploy".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "freebsd-este-systems",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

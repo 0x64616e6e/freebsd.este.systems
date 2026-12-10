@@ -1,0 +1,24 @@
+---
+const pathname = Astro.url.pathname;
+const onArticles = pathname === '/' || pathname.startsWith('/articles');
+---
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="/" aria-label="este.systems home">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="5" fill="currentColor" />
+        <path d="M10 12l8 8-8 8M21 28h9" fill="none" stroke="#f4f2eb" stroke-width="2.8" />
+        <rect x="28" y="7" width="5" height="5" fill="#e45435" />
+      </svg>
+      <span class="brand-type">este<span>.systems</span><small>/ freebsd</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/#articles" aria-current={onArticles ? 'page' : undefined}>Articles</a>
+      <a href="/#about">About</a>
+      <a class="nav-external" href="https://www.freebsd.org/" target="_blank" rel="noreferrer">
+        FreeBSD.org <span aria-hidden="true">↗</span>
+      </a>
+    </nav>
+  </div>
+</header>

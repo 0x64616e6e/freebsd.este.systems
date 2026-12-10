@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const articles = (await getCollection('articles')).sort(
+  (a, b) => b.data.published.getTime() - a.data.published.getTime(),
+);
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout
+  title="freebsd.este.systems — FreeBSD on modern hardware"
+  description="Deep dives into making FreeBSD work well on current laptops and hardware: power management, drivers and the fixes behind them."
+>
+  <SiteHeader />
+  <main id="main-content">
+    <section class="hero shell home-hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> FreeBSD on modern hardware</p>
+        <h1>Make it<br />work. Then<br /><em>explain</em> it.</h1>
+        <p class="hero-intro">
+          Long-form write-ups of real work on FreeBSD: what was broken, how it was found, and how it was fixed, down to the registers.
+        </p>
+        {articles[0] && (
+          <a class="button button-primary" href={`/articles/${articles[0].id}/`}>
+            Read the latest article <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+    </section>
+
+    <section class="tutorials-section shell section-space" id="articles">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span></span> Articles</p>
+          <h2>Deep dives.</h2>
+        </div>
+        <p>Measured on real hardware.<br />Every number has a source.</p>
+      </div>
+
+      <div class="tutorial-list">
+        {articles.map((article) => (
+          <a class="tutorial-card article-card" href={`/articles/${article.id}/`}>
+            <div class="tutorial-number">/{article.data.number}</div>
+            <div class="tutorial-card-main">
+              <div class="tag-row">
+                {article.data.tags.slice(0, 3).map((tag) => <span>{tag}</span>)}
+              </div>
+              <h3>{article.data.title}</h3>
+              <p>{article.data.description}</p>
+              <div class="tutorial-meta">
+                <span>{article.data.author}</span><i></i><span>{article.data.readingTime}</span><i></i>
+                <time datetime={article.data.published.toISOString()}>{fmt(article.data.published)}</time>
+              </div>
+            </div>
+            <div class="tutorial-card-side">
+              <span class="round-arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="about-section shell section-space" id="about">
+      <div class="about-label"><span class="asterisk" aria-hidden="true">✳</span><p>ABOUT</p></div>
+      <div class="about-copy">
+        <h2>Work that goes<br /><em>upstream.</em></h2>
+        <p>
+          freebsd.este.systems documents engineering work on FreeBSD by Este Systems: the investigation,
+          the measurements and the patches, written so that someone else can follow and check every step.
+        </p>
+        <p>Step-by-step guides live on <a href="https://learn.este.systems/">learn.este.systems</a>.</p>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
