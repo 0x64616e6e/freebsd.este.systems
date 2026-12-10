@@ -282,3 +282,8 @@ p, h1, h2, h3, h4 { margin-top: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* freebsd.este.systems: the home hero has no visual, so use one column. */
+.home-hero { grid-template-columns: minmax(0, 1fr); padding-block: 80px 40px; }
+.home-hero h1 { max-width: 900px; }
+.about-copy a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
